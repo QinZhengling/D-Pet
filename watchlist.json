@@ -1,0 +1,41 @@
+{
+  "poll_interval_seconds": 5,
+  "idle_poll_interval_seconds": 60,
+  "watchlist": [
+    {
+      "code": "001309",
+      "name": "德明利",
+      "cost_price": 389.191,
+      "shares": 100.0,
+      "is_holding": true
+    },
+    {
+      "code": "002475",
+      "name": "立讯精密",
+      "cost_price": 55.471,
+      "shares": 200.0,
+      "is_holding": true
+    },
+    {
+      "code": "sh000001",
+      "name": "上证指数",
+      "cost_price": null,
+      "shares": null,
+      "is_holding": false
+    }
+  ],
+  "emotion_thresholds": {
+    "ecstatic": 7.0,
+    "happy": 3.0,
+    "smile": 0.5,
+    "worried": -0.5,
+    "sad": -3.0,
+    "crash": -7.0
+  },
+  "drive_mode": "worst",
+  "enable_sina_fallback": true,
+  "poll_when_closed": false,
+  "holidays": [],
+  "character": "default",
+  "speech_alerts": false
+}

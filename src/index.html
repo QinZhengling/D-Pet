@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>盯盘桌宠</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- 整个窗口是透明的，只有 .pet 这块画了东西 -->
+    <div id="pet" class="pet mood-calm" title="拖动可以扔出去 / 单击看持仓 / 右键菜单">
+      <div class="fx" id="fx"></div>
+
+      <!-- 角色包素材（pack.json 里有 states 时用这个，否则用下面的内置 SVG） -->
+      <img class="frame" id="frame" alt="" hidden draggable="false" />
+
+      <!-- 内置 SVG 宠物：不依赖任何美术资源，换精灵图见 pet-states.ts -->
+      <svg class="body" viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+        <g class="tail-group">
+          <path
+            class="tail"
+            d="M92 104 q22 -4 20 -26"
+            fill="none"
+            stroke="#f0b95b"
+            stroke-width="9"
+            stroke-linecap="round"
+          />
+        </g>
+
+        <g class="body-group">
+          <ellipse class="shadow" cx="60" cy="120" rx="30" ry="6" />
+          <!-- 身体 -->
+          <path class="torso" d="M30 118 q0 -34 30 -34 q30 0 30 34 z" fill="#ffd67a" />
+          <!-- 耳朵 -->
+          <path class="ear" d="M32 52 L36 24 L58 46 z" fill="#ffd67a" />
+          <path class="ear" d="M88 52 L84 24 L62 46 z" fill="#ffd67a" />
+          <path d="M36 48 L38 32 L52 47 z" fill="#f7a8a8" />
+          <path d="M84 48 L82 32 L68 47 z" fill="#f7a8a8" />
+          <!-- 头 -->
+          <circle class="head" cx="60" cy="62" r="32" fill="#ffd67a" />
+          <!-- 腮红 -->
+          <ellipse class="blush" cx="40" cy="72" rx="7" ry="4.5" fill="#f78e8e" opacity="0.55" />
+          <ellipse class="blush" cx="80" cy="72" rx="7" ry="4.5" fill="#f78e8e" opacity="0.55" />
+          <!-- 眼睛：睁眼 / 闭眼两套，按情绪切换 -->
+          <g class="eyes-open">
+            <ellipse cx="49" cy="60" rx="4.2" ry="5.4" fill="#3b2f26" />
+            <ellipse cx="71" cy="60" rx="4.2" ry="5.4" fill="#3b2f26" />
+            <circle cx="50.4" cy="58" r="1.5" fill="#fff" opacity="0.9" />
+            <circle cx="72.4" cy="58" r="1.5" fill="#fff" opacity="0.9" />
+          </g>
+          <g class="eyes-closed">
+            <path d="M44 60 q5 5 10 0" fill="none" stroke="#3b2f26" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M66 60 q5 5 10 0" fill="none" stroke="#3b2f26" stroke-width="2.4" stroke-linecap="round" />
+          </g>
+          <!-- 惊恐眼（崩溃档） -->
+          <g class="eyes-shock">
+            <circle cx="49" cy="60" r="6" fill="#fff" stroke="#3b2f26" stroke-width="1.6" />
+            <circle cx="71" cy="60" r="6" fill="#fff" stroke="#3b2f26" stroke-width="1.6" />
+            <circle cx="49" cy="61" r="2.2" fill="#3b2f26" />
+            <circle cx="71" cy="61" r="2.2" fill="#3b2f26" />
+          </g>
+          <!-- 嘴：按情绪切三种弧度 -->
+          <path class="mouth mouth-smile" d="M52 74 q8 8 16 0" fill="none" stroke="#5a4636" stroke-width="2.4" stroke-linecap="round" />
+          <path class="mouth mouth-flat" d="M52 76 h16" fill="none" stroke="#5a4636" stroke-width="2.4" stroke-linecap="round" />
+          <path class="mouth mouth-frown" d="M52 78 q8 -8 16 0" fill="none" stroke="#5a4636" stroke-width="2.4" stroke-linecap="round" />
+          <!-- 胡须 -->
+          <g stroke="#c99a4e" stroke-width="1.4" stroke-linecap="round" opacity="0.75">
+            <path d="M26 64 h10" /><path d="M26 70 h10" />
+            <path d="M84 64 h10" /><path d="M84 70 h10" />
+          </g>
+        </g>
+
+        <!-- 睡觉时的 Zzz -->
+        <g class="zzz">
+          <text x="90" y="34" font-size="13" fill="#8ea4ff" font-family="system-ui">z</text>
+          <text x="98" y="24" font-size="10" fill="#8ea4ff" font-family="system-ui">z</text>
+        </g>
+        <!-- 数据异常时的问号 -->
+        <text class="question" x="88" y="34" font-size="20" fill="#ff9d5c" font-family="system-ui">?</text>
+      </svg>
+
+      <!-- 涨跌幅小标签 -->
+      <div class="badge" id="badge">
+        <span class="pct" id="pct">--</span>
+        <span class="tag" id="tag">加载中</span>
+      </div>
+    </div>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

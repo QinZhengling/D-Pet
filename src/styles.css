@@ -1,0 +1,457 @@
+/* 桌宠窗口：整窗透明，只有宠物本体可见 */
+:root {
+  --up: #f0453a; /* A股红涨 */
+  --down: #12b886; /* 绿跌 */
+  --flat: #9aa4b2;
+  --ink: #2b3040;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  /* 桌宠不需要选中文字，也不要浏览器默认的右键菜单行为 */
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+  font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+}
+
+.pet {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 4px;
+  transition: transform 0.18s ease;
+}
+
+.pet:active {
+  cursor: grabbing;
+}
+
+/* 穿透模式下淡一点，提示「现在点不到我」 */
+.pet.click-through {
+  opacity: 0.55;
+}
+
+.body {
+  width: 150px;
+  height: 162px;
+  overflow: visible;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.28));
+}
+
+.shadow {
+  fill: rgba(0, 0, 0, 0.18);
+}
+
+/* ---------- 默认表情：只显示睁眼 + 平嘴 ---------- */
+.eyes-closed,
+.eyes-shock,
+.mouth-smile,
+.mouth-frown,
+.zzz,
+.question {
+  display: none;
+}
+
+/* ---------- 各情绪档位 ---------- */
+
+/* 平静：轻微呼吸 */
+.mood-calm .body-group {
+  animation: breathe 2.6s ease-in-out infinite;
+}
+.mood-calm .tail-group {
+  animation: tail-sway 3.4s ease-in-out infinite;
+  transform-origin: 92px 104px;
+}
+
+/* 微笑：呼吸快一点 + 笑嘴 */
+.mood-smile .body-group {
+  animation: breathe 1.6s ease-in-out infinite;
+}
+.mood-smile .mouth-flat {
+  display: none;
+}
+.mood-smile .mouth-smile {
+  display: block;
+}
+.mood-smile .tail-group {
+  animation: tail-sway 1.6s ease-in-out infinite;
+  transform-origin: 92px 104px;
+}
+
+/* 开心：蹦跳 */
+.mood-happy .body-group {
+  animation: hop 0.9s ease-in-out infinite;
+}
+.mood-happy .mouth-flat {
+  display: none;
+}
+.mood-happy .mouth-smile {
+  display: block;
+}
+.mood-happy .tail-group {
+  animation: tail-sway 0.6s ease-in-out infinite;
+  transform-origin: 92px 104px;
+}
+
+/* 狂喜：跳舞（蹦 + 左右摇） */
+.mood-ecstatic .body-group {
+  animation: dance 0.7s ease-in-out infinite;
+}
+.mood-ecstatic .mouth-flat {
+  display: none;
+}
+.mood-ecstatic .mouth-smile {
+  display: block;
+}
+.mood-ecstatic .tail-group {
+  animation: tail-sway 0.35s ease-in-out infinite;
+  transform-origin: 92px 104px;
+}
+.mood-ecstatic .blush {
+  opacity: 0.85;
+}
+
+/* 不安：左右张望 */
+.mood-worried .body-group {
+  animation: peek 1.4s ease-in-out infinite;
+}
+.mood-worried .mouth-flat {
+  display: none;
+}
+.mood-worried .mouth-frown {
+  display: block;
+}
+
+/* 沮丧：整体下沉 + 皱眉 */
+.mood-sad .body-group {
+  animation: slump 2s ease-in-out infinite;
+}
+.mood-sad .mouth-flat {
+  display: none;
+}
+.mood-sad .mouth-frown {
+  display: block;
+}
+.mood-sad .eyes-open {
+  display: none;
+}
+.mood-sad .eyes-closed {
+  display: block;
+}
+.mood-sad .blush {
+  opacity: 0.2;
+}
+
+/* 崩溃：躺平（整体旋转 90° 并抖动） */
+.mood-crash .body-group {
+  animation: flop 2.4s ease-in-out infinite;
+  transform-origin: 60px 90px;
+}
+.mood-crash .mouth-flat {
+  display: none;
+}
+.mood-crash .mouth-frown {
+  display: block;
+}
+.mood-crash .eyes-open {
+  display: none;
+}
+.mood-crash .eyes-shock {
+  display: block;
+}
+.mood-crash .body {
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.28)) grayscale(0.35);
+}
+
+/* 休息中：闭眼 + Zzz */
+.mood-sleeping .body-group {
+  animation: breathe 3.2s ease-in-out infinite;
+}
+.mood-sleeping .eyes-open {
+  display: none;
+}
+.mood-sleeping .eyes-closed {
+  display: block;
+}
+.mood-sleeping .zzz {
+  display: block;
+  animation: float-up 3.2s ease-in-out infinite;
+}
+
+/* 数据异常：定住 + 问号 */
+.mood-nodata .eyes-open {
+  display: none;
+}
+.mood-nodata .eyes-closed {
+  display: block;
+}
+.mood-nodata .question {
+  display: block;
+  animation: blink 1.2s steps(2) infinite;
+}
+.mood-nodata .body {
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.28)) grayscale(0.6);
+}
+
+/* ---------- 关键帧 ---------- */
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.025, 0.975);
+  }
+}
+
+@keyframes hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  35% {
+    transform: translateY(-10px) scale(0.97, 1.03);
+  }
+  70% {
+    transform: translateY(0) scale(1.04, 0.96);
+  }
+}
+
+@keyframes dance {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-7deg);
+  }
+  25% {
+    transform: translateY(-12px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(0) rotate(7deg);
+  }
+  75% {
+    transform: translateY(-12px) rotate(0deg);
+  }
+}
+
+@keyframes peek {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0deg);
+  }
+  25% {
+    transform: translateX(-6px) rotate(-5deg);
+  }
+  75% {
+    transform: translateX(6px) rotate(5deg);
+  }
+}
+
+@keyframes slump {
+  0%,
+  100% {
+    transform: translateY(2px) scale(1, 0.98);
+  }
+  50% {
+    transform: translateY(7px) scale(1.02, 0.94);
+  }
+}
+
+@keyframes flop {
+  0%,
+  100% {
+    transform: rotate(86deg) translateY(6px);
+  }
+  50% {
+    transform: rotate(90deg) translateY(6px);
+  }
+}
+
+@keyframes tail-sway {
+  0%,
+  100% {
+    transform: rotate(-12deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes float-up {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* ---------- 涨跌幅标签 ---------- */
+.badge {
+  margin-top: -6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(20, 24, 34, 0.82);
+  backdrop-filter: blur(3px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.badge .pct {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--flat);
+}
+.badge .pct.up {
+  color: var(--up);
+}
+.badge .pct.down {
+  color: var(--down);
+}
+.badge .tag {
+  color: #b9c0cc;
+  font-size: 10px;
+}
+.badge.degraded .tag {
+  color: #ffb066;
+}
+
+/* ---------- 一次性叠加特效 ---------- */
+.fx {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0;
+}
+
+.fx.show {
+  animation: fx-pop 1.6s ease-out;
+}
+
+.fx.fx-up {
+  color: var(--up);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.fx.fx-down {
+  color: var(--down);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes fx-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.7);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, -2px) scale(1.15);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(-50%, -6px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -14px) scale(1);
+  }
+}
+
+/* ---------- 角色包素材模式（pack.json 里声明了 states 时） ---------- */
+.frame {
+  display: block;
+  object-fit: contain;
+  image-rendering: auto;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.28));
+  pointer-events: none;
+}
+
+/* 用素材时内置 SVG 的那些情绪动画不该再叠加上去 */
+.pet.has-frame .body {
+  display: none;
+}
+
+/* 朝向：漫游或被扔出去时按运动方向翻转。
+   用独立的 scale 属性而不是 transform，这样下面那些 transform 动画能叠加上来，
+   不会互相覆盖（朝左时动画一播翻转就没了）。 */
+.pet.face-left .frame,
+.pet.face-left .body {
+  scale: -1 1;
+}
+
+/* ---------- 静态素材的待机 motion ----------
+   png / jpg 自己不会动，只有一张图的角色包会整只僵在屏幕上。
+   这里按情绪复用内置小猫那几套关键帧，让静态素材也有呼吸感。
+   动图（gif / webp / apng）不加，避免和素材自带的动画打架。 */
+.pet.has-frame.still.mood-calm .frame,
+.pet.has-frame.still.mood-sleeping .frame {
+  animation: breathe 3s ease-in-out infinite;
+}
+.pet.has-frame.still.mood-smile .frame {
+  animation: breathe 1.8s ease-in-out infinite;
+}
+.pet.has-frame.still.mood-happy .frame {
+  animation: hop 1s ease-in-out infinite;
+}
+.pet.has-frame.still.mood-ecstatic .frame {
+  animation: dance 0.8s ease-in-out infinite;
+}
+.pet.has-frame.still.mood-worried .frame {
+  animation: peek 1.6s ease-in-out infinite;
+}
+.pet.has-frame.still.mood-sad .frame,
+.pet.has-frame.still.mood-crash .frame {
+  animation: slump 2.2s ease-in-out infinite;
+}
+.pet.has-frame.still.mood-nodata .frame {
+  animation: blink 1.4s steps(2) infinite;
+}
+
+/* 系统设置了「减少动态效果」时，全部动画停掉 */
+@media (prefers-reduced-motion: reduce) {
+  .body-group,
+  .tail-group,
+  .zzz,
+  .question,
+  .fx,
+  .pet.has-frame.still .frame {
+    animation: none !important;
+  }
+}

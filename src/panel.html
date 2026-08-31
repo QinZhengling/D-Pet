@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>持仓面板</title>
+    <link rel="stylesheet" href="./panel.css" />
+  </head>
+  <body>
+    <div class="card">
+      <header class="head" data-tauri-drag-region>
+        <div class="title">
+          <span class="dot" id="dot"></span>
+          <span id="session">--</span>
+        </div>
+        <div class="actions">
+          <button id="speech" title="语音播报">播报</button>
+          <button id="refresh" title="立即刷新">刷新</button>
+          <button id="config" title="打开 watchlist.json">配置</button>
+          <button id="close" title="收起面板">×</button>
+        </div>
+      </header>
+
+      <section class="summary">
+        <div class="sum-item">
+          <span class="k">持仓浮盈</span>
+          <span class="v" id="total-pnl">--</span>
+        </div>
+        <div class="sum-item">
+          <span class="k">情绪</span>
+          <span class="v" id="mood">--</span>
+        </div>
+      </section>
+
+      <div class="banner" id="banner" hidden></div>
+
+      <div class="list-head">
+        <span class="c-name">名称</span>
+        <span class="c-price">现价</span>
+        <span class="c-pct">涨跌</span>
+        <span class="c-pnl">浮盈</span>
+      </div>
+
+      <main class="list" id="list">
+        <div class="empty">加载中…</div>
+      </main>
+
+      <footer class="foot">
+        <span id="source">--</span>
+        <span id="updated">--</span>
+      </footer>
+    </div>
+
+    <script type="module" src="./panel.ts"></script>
+  </body>
+</html>
