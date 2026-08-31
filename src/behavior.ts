@@ -6,8 +6,8 @@ import type { CharacterPack } from "./character";
  * 行为引擎：让宠物「活着」——待机时会自己做小动作、偶尔溜达，被拖起来扔出去会
  * 受重力、空气阻力和地面弹跳。
  *
- * 物理与调度的参数取自 FlyingSnowVelvet-Aemeath（Apache-2.0，见 lib/core/physics.py
- * 与 config/config_animation.py），按本项目的窗口坐标体系重新实现。
+ * 下面那组物理参数是按手感调出来的经验值，不是真实物理量纲：单位统一为
+ * 「像素 / 帧」（60fps 基准），改动时建议一次只调一个，扔一下看效果。
  */
 
 const appWindow = getCurrentWindow();

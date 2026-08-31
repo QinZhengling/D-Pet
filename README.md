@@ -165,15 +165,6 @@ WebView2 自带的 SpeechSynthesis，不额外装 TTS 模型；同一句话 60 �
 （含情绪、特效、逐票盈亏、合计盈亏）→ `emit("quotes://snapshot")` → 两个窗口各自渲染。
 前端不重复实现阈值判定，改配置就能改行为。
 
-## 从 FlyingSnowVelvet-Aemeath 借鉴的部分
-
-`behavior.ts` 的物理与调度参数取自该项目（**Apache-2.0**，见其 `lib/core/physics.py`
-与 `config/config_animation.py`）：重力、空气阻力 0.95、抛掷上限、落地弹跳次数、
-地面高度占比、5px 拖拽阈值、待机行为间隔与随机动作池，按本项目的窗口坐标体系重新实现。
-
-**它的美术/音频资源没有使用**：该项目的 `LICENSE-ASSETS` 与代码分开授权，明确禁止
-把 `resc/` 下的素材嵌入其它产品再分发，衍生作品必须保持私有。要用得先取得书面授权。
-
 ## 实现上与实施文档不同的几处（都有原因）
 
 1. **批量接口用 `ulist.np/get` 而不是逐票 `stock/get`。**
